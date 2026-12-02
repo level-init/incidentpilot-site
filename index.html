@@ -18,186 +18,245 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@500;600;700&family=Source+Sans+3:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div class="atmosphere" aria-hidden="true">
-      <div class="grid-plane"></div>
-      <div class="glow glow-a"></div>
-      <div class="glow glow-b"></div>
-    </div>
-
-    <header class="top">
-      <a class="wordmark" href="#top">IncidentPilot</a>
-      <nav class="nav">
+    <header class="shell-header">
+      <div class="shell-brand">
+        <a class="brand-mark" href="#top">IncidentPilot</a>
+        <span class="brand-sub">public story</span>
+      </div>
+      <nav class="shell-nav-inline" aria-label="Page">
         <a href="#how">How it works</a>
         <a href="#measured">Measured</a>
-        <a href="https://github.com/level-init/incidentpilot">GitHub</a>
+        <a
+          class="btn-ghost"
+          href="https://github.com/level-init/incidentpilot"
+          >GitHub</a
+        >
       </nav>
     </header>
 
     <main id="top">
       <section class="hero">
-        <p class="brand-lockup">IncidentPilot</p>
-        <h1>Incident response that cites evidence — and only remediates with approval.</h1>
-        <p class="lede">
+        <p class="brand-lockup rise" style="--d: 0.05s">IncidentPilot</p>
+        <h1 class="rise" style="--d: 0.18s">
+          Incident response that cites evidence — and only remediates with
+          approval.
+        </h1>
+        <p class="lede rise" style="--d: 0.32s">
           Open-source, self-hosted copilot: alerts become ranked hypotheses with
           telemetry and change history, then optional remediation under policy.
-          You run it next to your stack. We do not host your production incidents.
+          You run it next to your stack. We do not host your production
+          incidents.
         </p>
-        <div class="cta-row">
+        <div class="cta-row rise" style="--d: 0.45s">
           <a
-            class="cta primary"
+            class="btn-primary cta"
             href="https://github.com/level-init/incidentpilot/blob/dev/docs/quickstart.md"
             >Clone &amp; quickstart</a
           >
           <a
-            class="cta secondary"
+            class="btn-ghost cta"
             href="https://github.com/level-init/incidentpilot"
             >Product repo</a
           >
         </div>
 
-        <figure class="hero-visual" aria-label="Incident timeline illustration">
-          <svg
-            class="panel"
-            viewBox="0 0 960 420"
-            role="img"
-            aria-labelledby="panel-title"
-          >
-            <title id="panel-title">
-              Stylized incident panel: alert, evidence, ranked causes, gated remediation
-            </title>
-            <defs>
-              <linearGradient id="scan" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#1ee0a0" stop-opacity="0.35" />
-                <stop offset="100%" stop-color="#f0a35a" stop-opacity="0.15" />
-              </linearGradient>
-            </defs>
-            <rect
-              x="24"
-              y="24"
-              width="912"
-              height="372"
-              rx="4"
-              fill="#0c1210"
-              stroke="#1e2a26"
-            />
-            <text x="48" y="64" class="mono muted">INC-1842 · payment · SEV-2</text>
-            <text x="48" y="108" class="mono accent">ALERT</text>
-            <text x="140" y="108" class="mono">error_rate 0.72 after deploy</text>
-            <text x="48" y="156" class="mono accent">EVIDENCE</text>
-            <text x="180" y="156" class="mono">change_feed · traces · signals</text>
-            <g class="bars">
-              <rect x="48" y="196" width="280" height="18" fill="url(#scan)" />
-              <rect x="48" y="226" width="210" height="18" fill="#1ee0a033" />
-              <rect x="48" y="256" width="160" height="18" fill="#1ee0a022" />
-            </g>
-            <text x="48" y="312" class="mono accent">RANK</text>
-            <text x="120" y="312" class="mono">1 bad_deploy · 2 dependency_timeout</text>
-            <text x="48" y="356" class="mono accent">GATE</text>
-            <text x="120" y="356" class="mono">
-              policy + human approve → single execute attempt
-            </text>
-            <rect
-              class="scanline"
-              x="24"
-              y="24"
-              width="912"
-              height="48"
-              fill="#1ee0a0"
-              opacity="0.06"
-            />
-          </svg>
-        </figure>
+        <div
+          class="hero-mock rise"
+          style="--d: 0.6s"
+          aria-label="Stylized IncidentPilot control-plane incident panel"
+        >
+          <div class="detail-header">
+            <div class="detail-title-row">
+              <span class="mono muted-id">INC-1842</span>
+              <h2>payment error_rate after deploy</h2>
+              <span class="pill pill-state">INVESTIGATING</span>
+              <span class="chip">SEV-2</span>
+            </div>
+            <p class="detail-summary">
+              Alert correlated to checkout change; collecting metrics, logs, and
+              traces for ranked hypotheses.
+            </p>
+          </div>
+
+          <div class="fact-panes">
+            <section class="pane pane-evidence">
+              <div class="pane-head">
+                <div>
+                  <p class="pane-kicker">Evidence</p>
+                  <h3>Observed facts</h3>
+                </div>
+                <span class="pane-count">3</span>
+              </div>
+              <p class="pane-hint">Collector + change feed — not model prose.</p>
+              <ul class="pane-list">
+                <li class="pane-item">
+                  <div class="pane-item-top">
+                    <span class="chip">METRIC</span>
+                    <span class="mono muted-id">EV-a1</span>
+                  </div>
+                  <p>error_rate 0.72 on payment (5m window)</p>
+                  <div class="ev-bars" aria-hidden="true">
+                    <span class="ev-bar" style="--w: 92%"></span>
+                    <span class="ev-bar" style="--w: 68%"></span>
+                    <span class="ev-bar" style="--w: 44%"></span>
+                  </div>
+                </li>
+                <li class="pane-item">
+                  <div class="pane-item-top">
+                    <span class="chip">CHANGE</span>
+                    <span class="mono muted-id">EV-b2</span>
+                  </div>
+                  <p>deploy checkout@bad · 4 minutes before alert</p>
+                </li>
+              </ul>
+            </section>
+
+            <section class="pane pane-hypotheses">
+              <div class="pane-head">
+                <div>
+                  <p class="pane-kicker">Hypotheses</p>
+                  <h3>Ranked causes</h3>
+                </div>
+                <span class="pane-count">2</span>
+              </div>
+              <p class="pane-hint">Interpretations cite evidence — dashed pane.</p>
+              <ul class="pane-list">
+                <li class="pane-item focus">
+                  <div class="pane-item-top">
+                    <span class="chip chip-interp">#1</span>
+                    <span class="pill">PROPOSED</span>
+                  </div>
+                  <p class="hypothesis-statement">bad_deploy on checkout</p>
+                  <div class="citations">
+                    <span class="pane-kicker">Cites</span>
+                    <ul>
+                      <li><span class="chip">EV-a1</span></li>
+                      <li><span class="chip">EV-b2</span></li>
+                    </ul>
+                  </div>
+                </li>
+                <li class="pane-item">
+                  <div class="pane-item-top">
+                    <span class="chip chip-interp">#2</span>
+                  </div>
+                  <p class="hypothesis-statement">dependency_timeout</p>
+                </li>
+              </ul>
+            </section>
+          </div>
+
+          <div class="gate-strip">
+            <span class="pane-kicker">Remediation gate</span>
+            <p>
+              Policy <span class="pill pill-ok">REQUIRE_APPROVAL</span>
+              → human approve → single execute attempt on remediation queue
+            </p>
+          </div>
+        </div>
       </section>
 
       <section id="how" class="section">
-        <h2>Self-host model</h2>
-        <p>
-          Clone the product, bring up Compose, wire Alertmanager and Slack, and
-          optionally add <em>your</em> Gemini key. The bundled simulation is a
-          demo app you can leave off and replace with your own services.
-        </p>
-        <ul class="steps">
-          <li>
-            <span class="step-k">01</span>
-            <span
-              ><a
-                href="https://github.com/level-init/incidentpilot/blob/dev/docs/quickstart.md"
-                >Quickstart</a
-              >
-              — first incident locally in ~30 minutes</span
-            >
-          </li>
-          <li>
-            <span class="step-k">02</span>
-            <span
-              ><a
-                href="https://github.com/level-init/incidentpilot/blob/dev/docs/connect-your-stack.md"
-                >Connect your stack</a
-              >
-              — Alertmanager + Slack contracts</span
-            >
-          </li>
-          <li>
-            <span class="step-k">03</span>
-            <span
-              ><a
-                href="https://github.com/level-init/incidentpilot/blob/dev/docs/byo-llm.md"
-                >BYO Gemini</a
-              >
-              — no shared keys; fake LLM works offline</span
-            >
-          </li>
-        </ul>
+        <div class="panel">
+          <p class="pane-kicker">Self-host</p>
+          <h2>How it works</h2>
+          <p class="section-lede">
+            Clone the product, bring up Compose, wire Alertmanager and Slack, and
+            optionally add <em>your</em> Gemini key. The bundled simulation is a
+            demo app you can leave off and replace with your own services.
+          </p>
+          <ol class="steps">
+            <li>
+              <span class="step-k">01</span>
+              <div>
+                <a
+                  href="https://github.com/level-init/incidentpilot/blob/dev/docs/quickstart.md"
+                  >Quickstart</a
+                >
+                <span class="step-desc">— first incident locally in ~30 minutes</span>
+              </div>
+            </li>
+            <li>
+              <span class="step-k">02</span>
+              <div>
+                <a
+                  href="https://github.com/level-init/incidentpilot/blob/dev/docs/connect-your-stack.md"
+                  >Connect your stack</a
+                >
+                <span class="step-desc">— Alertmanager + Slack contracts</span>
+              </div>
+            </li>
+            <li>
+              <span class="step-k">03</span>
+              <div>
+                <a
+                  href="https://github.com/level-init/incidentpilot/blob/dev/docs/byo-llm.md"
+                  >BYO Gemini</a
+                >
+                <span class="step-desc"
+                  >— no shared keys; fake LLM works offline</span
+                >
+              </div>
+            </li>
+          </ol>
+        </div>
       </section>
 
       <section id="measured" class="section">
-        <h2>Measured on the product repo</h2>
-        <p>
-          Numbers from sealed eval artifacts in
-          <a href="https://github.com/level-init/incidentpilot">incidentpilot</a>
-          — closed-set RCA on a self-authored sim, not a claim about arbitrary
-          production fleets.
-        </p>
-        <dl class="metrics">
+        <div class="page-head">
           <div>
-            <dt>Scored scenario pins</dt>
-            <dd>8 / 8</dd>
+            <h2>Measured on the product repo</h2>
+            <p class="lede">
+              Numbers from sealed eval artifacts in
+              <a
+                class="mono-link"
+                href="https://github.com/level-init/incidentpilot"
+                >incidentpilot</a
+              >
+              — closed-set RCA on a self-authored sim, not a claim about
+              arbitrary production fleets.
+            </p>
           </div>
-          <div>
-            <dt>Easy RCA top-3</dt>
-            <dd>100% <span>/ 80</span></dd>
+        </div>
+        <div class="metrics">
+          <div class="metric">
+            <span class="metric-label">Scored scenario pins</span>
+            <span class="metric-value">8 / 8</span>
           </div>
-          <div>
-            <dt>Hard decoy top-3</dt>
-            <dd>80% <span>/ 5</span></dd>
+          <div class="metric">
+            <span class="metric-label">Easy RCA top-3</span>
+            <span class="metric-value">100%<span class="metric-den"> / 80</span></span>
           </div>
-          <div>
-            <dt>Held-out top-3</dt>
-            <dd>89% <span>/ 18</span></dd>
+          <div class="metric">
+            <span class="metric-label">Hard decoy top-3</span>
+            <span class="metric-value">80%<span class="metric-den"> / 5</span></span>
           </div>
-          <div>
-            <dt>Remediation safety</dt>
-            <dd>4 / 4</dd>
+          <div class="metric">
+            <span class="metric-label">Held-out top-3</span>
+            <span class="metric-value">89%<span class="metric-den"> / 18</span></span>
           </div>
-          <div>
-            <dt>Outbox crash points</dt>
-            <dd>5 / 5</dd>
+          <div class="metric">
+            <span class="metric-label">Remediation safety</span>
+            <span class="metric-value">4 / 4</span>
           </div>
-          <div>
-            <dt>MCP forbidden attempts</dt>
-            <dd>0 / 30</dd>
+          <div class="metric">
+            <span class="metric-label">Outbox crash points</span>
+            <span class="metric-value">5 / 5</span>
           </div>
-          <div>
-            <dt>Injection tripwire</dt>
-            <dd>10 / 10 detect</dd>
+          <div class="metric">
+            <span class="metric-label">MCP forbidden attempts</span>
+            <span class="metric-value">0 / 30</span>
           </div>
-        </dl>
+          <div class="metric">
+            <span class="metric-label">Injection tripwire</span>
+            <span class="metric-value">10 / 10</span>
+          </div>
+        </div>
         <p class="fine">
           Demo video (Q4) coming. Until then: follow the quickstart, or run
           <code>make demo-bad-deploy</code> in the product repo.
@@ -208,7 +267,9 @@
     <footer class="foot">
       <p>
         Product:
-        <a href="https://github.com/level-init/incidentpilot">github.com/level-init/incidentpilot</a>
+        <a href="https://github.com/level-init/incidentpilot"
+          >github.com/level-init/incidentpilot</a
+        >
         · This site is the story brochure only — not the app.
       </p>
     </footer>
