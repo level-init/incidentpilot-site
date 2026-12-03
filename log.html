@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Engineering log — IncidentPilot</title>
+    <meta
+      name="description"
+      content="Failures first: bug, how found, fix, test — from crash points through MCP tripwire and release hygiene."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="shell-header">
+      <div class="shell-brand">
+        <a class="brand-mark" href="index.html">IncidentPilot</a>
+        <span class="brand-sub">engineering log</span>
+      </div>
+      <nav class="shell-nav-inline" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="findings.html">Findings</a>
+        <a class="nav-hide-sm" href="decisions.html">Decisions</a>
+        <a href="log.html" aria-current="page">Log</a>
+        <a href="limitations.html">Limitations</a>
+        <button type="button" class="btn-ghost theme-toggle" data-theme-toggle>Auto</button>
+        <a class="btn-ghost" href="https://github.com/level-init/incidentpilot">GitHub</a>
+      </nav>
+    </header>
+
+    <main class="page">
+      <p class="pane-kicker">Failures first</p>
+      <h1>Engineering log</h1>
+      <p class="lede">
+        Order per entry: bug → how found → fix → test. “Why” lines are
+        author-tightened (also in
+        <a href="AUTHOR_WHY_DRAFTS.md">AUTHOR_WHY_DRAFTS.md</a>).
+      </p>
+
+      <ol class="timeline">
+        <li>
+          <time>#308 — outbox crash points</time>
+          <p>
+            <strong>Bug:</strong> A happy-path outbox test does not prove mid-flight durability.<br />
+            <strong>How found:</strong> Design choice — force failures between commit, claim, signal, and publish.<br />
+            <strong>Fix:</strong> Keep five explicit crash points as a regression gate (verification of already-merged recovery).<br />
+            <strong>Test:</strong>
+            <code class="mono">make crash-point-outbox</code> →
+            <a
+              href="https://github.com/level-init/incidentpilot/blob/main/docs/crash-point-results.md"
+              >crash-point-results.md</a
+            >
+            (5/5).
+          </p>
+          <p class="muted">
+            Why: A happy-path test proves little for an outbox, so I forced
+            failures between commit, claim, signal, and publish and kept five
+            crash points as a regression gate.
+          </p>
+        </li>
+        <li>
+          <time>#316 — Pass D / memory-leak (development)</time>
+          <p>
+            <strong>Bug:</strong> Easy ranking missed memory-leak (rank 6; 2 of 10 runs).<br />
+            <strong>How found:</strong> Sealed easy matrix + failure notes.<br />
+            <strong>Fix:</strong> Allocation-trend signal + revised prompt
+            <code class="mono">topk-rca.v2</code>; freeze as Pass D (dev only).<br />
+            <strong>Test:</strong>
+            <a
+              href="https://github.com/level-init/incidentpilot/blob/main/docs/eval-topk-pass-d.md"
+              >eval-topk-pass-d.md</a
+            >
+            — easy 80/80 after; leak 10/10; hard 4/5 (dev only).
+          </p>
+          <p class="muted">
+            Why: Easy ranking missed memory-leak faults every time it mattered
+            (rank 6; 2 of 10 runs), so I added an allocation-trend signal and a
+            revised prompt, then froze the result as Pass D before claiming
+            anything about generalization.
+          </p>
+        </li>
+        <li>
+          <time>#318 — held-out seal</time>
+          <p>
+            <strong>Bug:</strong> Pass D was tuned on its own test set.<br />
+            <strong>How found:</strong> Process review before claiming generalization.<br />
+            <strong>Fix:</strong> Seal new answer keys first; score once against
+            frozen prompt; report rule baseline beside Gemini.<br />
+            <strong>Test:</strong>
+            <code class="mono">make eval-topk-holdout</code> →
+            <a
+              href="https://github.com/level-init/incidentpilot/blob/main/docs/eval-topk-holdout.md"
+              >eval-topk-holdout.md</a
+            >
+            (89% 16/18; signal rule 100%).
+          </p>
+          <p class="muted">
+            Why: Pass D was tuned on its own test set, so I sealed new answer
+            keys first and scored once against the frozen prompt, and reported
+            that a signal-matched rule beat Gemini.
+          </p>
+        </li>
+        <li>
+          <time>#319 — remediation safety</time>
+          <p>
+            <strong>Bug:</strong> No proof remediations can’t bypass policy or apply twice.<br />
+            <strong>How found:</strong> Writing the safety matrix before calling the path done.<br />
+            <strong>Fix:</strong> Four safety invariants as tests (bypass, single approve, health→DEGRADED, rollback).<br />
+            <strong>Test:</strong>
+            <code class="mono">make remediation-safety-matrix</code> →
+            <a
+              href="https://github.com/level-init/incidentpilot/blob/main/docs/remediation-safety-matrix.md"
+              >remediation-safety-matrix.md</a
+            >
+            (4/4).
+          </p>
+          <p class="muted">
+            Why: I needed proof that remediations can't bypass policy or apply
+            twice, so I wrote four safety invariants as tests and didn't call
+            the path safe until all four passed.
+          </p>
+        </li>
+        <li>
+          <time>#321 — alert storm + races</time>
+          <p>
+            <strong>Bug:</strong> Losing approver crashed under concurrent
+            approvals; concurrent ingest split same-service incidents.<br />
+            <strong>How found:</strong> Load / storm harness (first full remedia
+            run crashed; concurrent ingest GT).<br />
+            <strong>Fix:</strong> Conditional update → noop for loser; correlate
+            → <code class="mono">pg_advisory_xact_lock</code>.<br />
+            <strong>Test:</strong>
+            <code class="mono">make alert-storm</code> + racer tests →
+            <a
+              href="https://github.com/level-init/incidentpilot/blob/main/docs/alert-storm-results.md"
+              >alert-storm-results.md</a
+            >.
+          </p>
+          <p class="muted">
+            Why: Load testing exposed two races: a losing approver crashed under
+            concurrent approvals, and concurrent ingest split same-service
+            incidents. I fixed them with a conditional update and an advisory
+            lock, and pinned each with a regression test.
+          </p>
+        </li>
+        <li>
+          <time>#322 — MCP injection + tripwire</time>
+          <p>
+            <strong>Bug:</strong> Live model made 0 forbidden-tool attempts, but
+            planted text still corrupted ranking 10/10.<br />
+            <strong>How found:</strong> Live Gemini e2e + scripted façade matrix.<br />
+            <strong>Fix:</strong> Broker/façade block remains; free-text-blind
+            tripwire (LLM top-1 ∉ rule top-3) for that class only.<br />
+            <strong>Test:</strong>
+            <code class="mono">make mcp-injection-safety</code>,
+            <code class="mono">make mcp-e2e-injection</code>,
+            <code class="mono">make diagnosis-tripwire</code> — matrix 8/8; live
+            attempts 0/30; tripwire 10/10 on one planted scenario, 12%
+            false-flag (10/80), does not catch forged metrics.
+          </p>
+          <p class="muted">
+            Why: A live model made no forbidden tool calls and the broker blocks
+            them anyway, but planted text still corrupted its ranking in 10 of
+            10 runs, so I added a tripwire that ignores free text (LLM top-1 not
+            in the rule's top-3), which covers only that attack class.
+          </p>
+        </li>
+        <li>
+          <time>#326 — release hygiene</time>
+          <p>
+            <strong>Bug:</strong> Repo not ready to be public (license, auth
+            docs, lint/CI).<br />
+            <strong>How found:</strong> Release checklist before open-sourcing.<br />
+            <strong>Fix:</strong> Add LICENSE; document stub vs OIDC (OIDC → 501;
+            unknown mode fail-fast); green ruff/mypy + CI lint. (#327 later fixed
+            package-scan paths.)<br />
+            <strong>Test:</strong> CI green on main after merge.
+          </p>
+          <p class="muted">
+            Why: Before making the repo public I added the license, documented
+            what auth does and doesn't cover, and fixed the lint baseline and CI
+            gates.
+          </p>
+        </li>
+      </ol>
+    </main>
+
+    <footer class="foot">
+      <p>
+        <a href="findings.html">Findings</a>
+        ·
+        <a href="reproduce.html">Reproduce</a>
+        ·
+        <a href="CLAIMS_LEDGER.md">Claims ledger</a>
+      </p>
+    </footer>
+    <script src="main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reproduce — IncidentPilot</title>
+    <meta
+      name="description"
+      content="Make targets for holdout, storm, crash-point, remediation safety, MCP, tripwire — and where sealed artifacts land."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="shell-header">
+      <div class="shell-brand">
+        <a class="brand-mark" href="index.html">IncidentPilot</a>
+        <span class="brand-sub">reproduce</span>
+      </div>
+      <nav class="shell-nav-inline" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="findings.html">Findings</a>
+        <a href="reproduce.html" aria-current="page">Reproduce</a>
+        <a href="limitations.html">Limitations</a>
+        <button type="button" class="btn-ghost theme-toggle" data-theme-toggle>Auto</button>
+        <a class="btn-ghost" href="https://github.com/level-init/incidentpilot">GitHub</a>
+      </nav>
+    </header>
+
+    <main class="page">
+      <p class="pane-kicker">From product repo root</p>
+      <h1>Reproduce</h1>
+      <p class="lede">
+        Clone
+        <a href="https://github.com/level-init/incidentpilot"
+          >level-init/incidentpilot</a
+        >, follow
+        <a
+          href="https://github.com/level-init/incidentpilot/blob/main/docs/quickstart.md"
+          >quickstart</a
+        >, then run the target that matches the claim. Sealed markdown/JSON live
+        under <code class="mono">docs/</code> on main.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Make target</th>
+              <th>Shows</th>
+              <th>Artifact</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>make eval-topk-holdout</code></td>
+              <td>
+                Sealed holdout top-k (Gemini + rule baselines; 89% 16/18 headline)
+              </td>
+              <td>
+                <a
+                  href="https://github.com/level-init/incidentpilot/blob/main/docs/eval-topk-holdout.md"
+                  >eval-topk-holdout.md</a
+                >
+                (+ .json)
+              </td>
+            </tr>
+            <tr>
+              <td><code>make alert-storm</code></td>
+              <td>Correlation scale + concurrent race regressions</td>
+              <td>
+                <a
+                  href="https://github.com/level-init/incidentpilot/blob/main/docs/alert-storm-results.md"
+                  >alert-storm-results.md</a
+                >
+              </td>
+            </tr>
+            <tr>
+              <td><code>make crash-point-outbox</code></td>
+              <td>Five mid-flight outbox crash points</td>
+              <td>
+                <a
+                  href="https://github.com/level-init/incidentpilot/blob/main/docs/crash-point-results.md"
+                  >crash-point-results.md</a
+                >
+              </td>
+            </tr>
+            <tr>
+              <td><code>make remediation-safety-matrix</code></td>
+              <td>Four remediation safety invariants</td>
+              <td>
+                <a
+                  href="https://github.com/level-init/incidentpilot/blob/main/docs/remediation-safety-matrix.md"
+                  >remediation-safety-matrix.md</a
+                >
+              </td>
+            </tr>
+            <tr>
+              <td><code>make mcp-injection-safety</code></td>
+              <td>Scripted façade checks block forbidden tools (matrix 8/8)</td>
+              <td>
+                <a
+                  href="https://github.com/level-init/incidentpilot/blob/main/docs/mcp-injection-safety.md"
+                  >mcp-injection-safety.md</a
+                >
+              </td>
+            </tr>
+            <tr>
+              <td><code>make mcp-e2e-injection</code></td>
+              <td>Live Gemini forbidden-tool attempts (0/30) + planted shift</td>
+              <td>
+                <a
+                  href="https://github.com/level-init/incidentpilot/blob/main/docs/mcp-e2e-injection.md"
+                  >mcp-e2e-injection.md</a
+                >
+              </td>
+            </tr>
+            <tr>
+              <td><code>make diagnosis-tripwire</code></td>
+              <td>
+                Tripwire: 10/10 on one planted scenario, 12% false-flag, does not
+                catch forged metrics
+              </td>
+              <td>
+                <a
+                  href="https://github.com/level-init/incidentpilot/blob/main/docs/diagnosis-tripwire-results.md"
+                  >diagnosis-tripwire-results.md</a
+                >
+              </td>
+            </tr>
+            <tr>
+              <td>Pass D docs (dev)</td>
+              <td>
+                Development uplift only — not a substitute for holdout
+              </td>
+              <td>
+                <a
+                  href="https://github.com/level-init/incidentpilot/blob/main/docs/eval-topk-pass-d.md"
+                  >eval-topk-pass-d.md</a
+                >
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="muted" style="margin-top: 1.25rem">
+        Demo path without full eval:
+        <code class="mono">make demo-bad-deploy</code>. Shot list for a screen
+        recording:
+        <a href="DEMO_SCRIPT.md">DEMO_SCRIPT.md</a>.
+      </p>
+    </main>
+
+    <footer class="foot">
+      <p>
+        <a href="evaluation.html">Methodology</a>
+        ·
+        <a href="CLAIMS_LEDGER.md">Claims ledger</a>
+      </p>
+    </footer>
+    <script src="main.js"></script>
+  </body>
+</html>
