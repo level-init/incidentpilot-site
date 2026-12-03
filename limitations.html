@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Limitations — IncidentPilot</title>
+    <meta
+      name="description"
+      content="Honest limits: self-authored sim, closed-set ranking, single-node storm, tripwire class, stub vs live, rule can beat LLM."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="shell-header">
+      <div class="shell-brand">
+        <a class="brand-mark" href="index.html">IncidentPilot</a>
+        <span class="brand-sub">limitations</span>
+      </div>
+      <nav class="shell-nav-inline" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="findings.html">Findings</a>
+        <a href="limitations.html" aria-current="page">Limitations</a>
+        <a class="nav-hide-sm" href="evaluation.html">Evaluation</a>
+        <a class="nav-hide-sm" href="reproduce.html">Reproduce</a>
+        <button type="button" class="btn-ghost theme-toggle" data-theme-toggle>Auto</button>
+        <a class="btn-ghost" href="https://github.com/level-init/incidentpilot">GitHub</a>
+      </nav>
+    </header>
+
+    <main class="page">
+      <p class="pane-kicker">Read this with the numbers</p>
+      <h1>Limitations</h1>
+      <p class="lede">
+        I built the sim and the eval. That is useful for iteration and terrible
+        as a silent assumption. These are the caveats that belong next to every
+        headline metric.
+      </p>
+
+      <ul class="steps">
+        <li>
+          <span class="step-k">01</span>
+          <div>
+            <strong>Self-authored simulation</strong>
+            <span class="step-desc">
+              — Scenarios and faults are mine. Transfer to your fleet is
+              unproven.
+            </span>
+          </div>
+        </li>
+        <li>
+          <span class="step-k">02</span>
+          <div>
+            <strong>Small service / cause vocabulary</strong>
+            <span class="step-desc">
+              — Closed-set ranking (holdout size 17). Random top-3 ≈ 17.6%. Not
+              open-ended diagnosis accuracy.
+            </span>
+          </div>
+        </li>
+        <li>
+          <span class="step-k">03</span>
+          <div>
+            <strong>Pass D is development</strong>
+            <span class="step-desc">
+              — Easy 80/80 and memory-leak 10/10 after tuning are not the holdout.
+              Holdout is 89% (16/18) with rule baselines beside it.
+            </span>
+          </div>
+        </li>
+        <li>
+          <span class="step-k">04</span>
+          <div>
+            <strong>Rule can beat the LLM</strong>
+            <span class="step-desc">
+              — Signal rule hit 100% top-3 on the same sealed holdout where
+              Gemini hit 89%.
+            </span>
+          </div>
+        </li>
+        <li>
+          <span class="step-k">05</span>
+          <div>
+            <strong>Single-node storm</strong>
+            <span class="step-desc">
+              — 10k→500 on one Postgres/WSL host; Temporal start skipped in that
+              harness. Not multi-region capacity.
+            </span>
+          </div>
+        </li>
+        <li>
+          <span class="step-k">06</span>
+          <div>
+            <strong>Concurrency baseline</strong>
+            <span class="step-desc">
+              — GT held at 16/32 workers after locks; latency rises sharply vs
+              sequential.
+            </span>
+          </div>
+        </li>
+        <li>
+          <span class="step-k">07</span>
+          <div>
+            <strong>Tripwire is narrow</strong>
+            <span class="step-desc">
+              — Tripwire: 10/10 on one planted scenario, 12% false-flag (10/80),
+              does not catch forged metrics.
+            </span>
+          </div>
+        </li>
+        <li>
+          <span class="step-k">08</span>
+          <div>
+            <strong>Stub vs live model</strong>
+            <span class="step-desc">
+              — Storm LLM fallback rates (2% / 13%) are stub schedules. MCP live
+              attempts (0/30) are Gemini; scripted façade is matrix 8/8 — not a
+              published 30/30 block rate.
+            </span>
+          </div>
+        </li>
+        <li>
+          <span class="step-k">09</span>
+          <div>
+            <strong>Unfinished product surfaces</strong>
+            <span class="step-desc">
+              — OIDC returns 501; CloudWatch HTTP ingress is library-only; see
+              <a
+                href="https://github.com/level-init/incidentpilot/blob/main/docs/unfinished-surfaces.md"
+                >unfinished-surfaces.md</a
+              >.
+            </span>
+          </div>
+        </li>
+        <li>
+          <span class="step-k">10</span>
+          <div>
+            <strong>Unpublished comparisons</strong>
+            <span class="step-desc">
+              — Abstention / calibration, hybrid.v1, postmortem-versus-template:
+              code exists, results not published.
+            </span>
+          </div>
+        </li>
+      </ul>
+    </main>
+
+    <footer class="foot">
+      <p>
+        Back to
+        <a href="index.html">home proof stats</a>
+        ·
+        <a href="evaluation.html">methodology</a>
+      </p>
+    </footer>
+    <script src="main.js"></script>
+  </body>
+</html>

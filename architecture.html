@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Architecture — IncidentPilot</title>
+    <meta
+      name="description"
+      content="Control plane vs eval isolation, Temporal queues, MCP façade over broker — inline SVG, no external requests."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="shell-header">
+      <div class="shell-brand">
+        <a class="brand-mark" href="index.html">IncidentPilot</a>
+        <span class="brand-sub">architecture</span>
+      </div>
+      <nav class="shell-nav-inline" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="findings.html">Findings</a>
+        <a href="architecture.html" aria-current="page">Architecture</a>
+        <a href="decisions.html">Decisions</a>
+        <a href="limitations.html">Limitations</a>
+        <button type="button" class="btn-ghost theme-toggle" data-theme-toggle>Auto</button>
+        <a class="btn-ghost" href="https://github.com/level-init/incidentpilot">GitHub</a>
+      </nav>
+    </header>
+
+    <main class="page">
+      <p class="pane-kicker">Self-hosted control plane</p>
+      <h1>Architecture</h1>
+      <p class="lede">
+        Alerts enter the API; workers correlate, collect evidence, rank
+        hypotheses, and (only with approval) remediate via Temporal. Eval pins
+        stay isolated from the live remediator. MCP is a façade — same broker
+        permissions.
+      </p>
+
+      <svg
+        class="arch-svg"
+        viewBox="0 0 920 420"
+        role="img"
+        aria-label="Architecture diagram: Alertmanager and Slack into API, Postgres and Temporal queues, MCP façade to broker, eval harness separate"
+      >
+        <rect x="20" y="24" width="160" height="56" rx="8" fill="var(--accent-soft)" stroke="var(--line)" />
+        <text x="100" y="58" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="ui-sans-serif, system-ui, sans-serif">Alertmanager</text>
+
+        <rect x="20" y="100" width="160" height="56" rx="8" fill="var(--accent-soft)" stroke="var(--line)" />
+        <text x="100" y="134" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="ui-sans-serif, system-ui, sans-serif">Slack / UI</text>
+
+        <rect x="240" y="60" width="180" height="80" rx="8" fill="var(--bg-elevated)" stroke="var(--accent)" stroke-width="2" />
+        <text x="330" y="96" text-anchor="middle" fill="var(--ink)" font-size="15" font-weight="700" font-family="ui-sans-serif, system-ui, sans-serif">API + broker</text>
+        <text x="330" y="118" text-anchor="middle" fill="var(--ink-muted)" font-size="12" font-family="ui-monospace, monospace">commands / policy</text>
+
+        <rect x="480" y="24" width="200" height="64" rx="8" fill="var(--bg-elevated)" stroke="var(--line)" />
+        <text x="580" y="50" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="ui-sans-serif, system-ui, sans-serif">Postgres</text>
+        <text x="580" y="70" text-anchor="middle" fill="var(--ink-muted)" font-size="11" font-family="ui-monospace, monospace">incidents · outbox · locks</text>
+
+        <rect x="480" y="108" width="200" height="100" rx="8" fill="var(--bg-elevated)" stroke="var(--line)" />
+        <text x="580" y="140" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="ui-sans-serif, system-ui, sans-serif">Temporal queues</text>
+        <text x="580" y="162" text-anchor="middle" fill="var(--ink-muted)" font-size="11" font-family="ui-monospace, monospace">ingest · diagnose</text>
+        <text x="580" y="180" text-anchor="middle" fill="var(--ink-muted)" font-size="11" font-family="ui-monospace, monospace">remediate (approve)</text>
+
+        <rect x="740" y="48" width="160" height="72" rx="8" fill="var(--bg-elevated)" stroke="var(--line)" />
+        <text x="820" y="80" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="ui-sans-serif, system-ui, sans-serif">Sim / cluster</text>
+        <text x="820" y="100" text-anchor="middle" fill="var(--ink-muted)" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif">optional demo app</text>
+
+        <rect x="240" y="220" width="180" height="72" rx="8" fill="var(--bg-elevated)" stroke="var(--line)" />
+        <text x="330" y="250" text-anchor="middle" fill="var(--ink)" font-size="14" font-family="ui-sans-serif, system-ui, sans-serif">MCP façade</text>
+        <text x="330" y="270" text-anchor="middle" fill="var(--ink-muted)" font-size="11" font-family="ui-monospace, monospace">no 2nd ACL</text>
+
+        <rect x="480" y="250" width="200" height="88" rx="8" fill="var(--warn-bg)" stroke="var(--line)" />
+        <text x="580" y="286" text-anchor="middle" fill="var(--warn-ink)" font-size="14" font-family="ui-sans-serif, system-ui, sans-serif">Eval harness</text>
+        <text x="580" y="308" text-anchor="middle" fill="var(--warn-ink)" font-size="11" font-family="ui-monospace, monospace">sealed GT · pins · make *</text>
+
+        <rect x="20" y="320" width="400" height="72" rx="8" fill="var(--bg-elevated)" stroke="var(--line)" />
+        <text x="220" y="350" text-anchor="middle" fill="var(--ink)" font-size="13" font-family="ui-sans-serif, system-ui, sans-serif">Gemini (BYO) or fake LLM</text>
+        <text x="220" y="370" text-anchor="middle" fill="var(--ink-muted)" font-size="11" font-family="ui-sans-serif, system-ui, sans-serif">ranked hypotheses cite evidence IDs</text>
+
+        <line x1="180" y1="52" x2="240" y2="90" stroke="var(--line)" stroke-width="2" />
+        <line x1="180" y1="128" x2="240" y2="110" stroke="var(--line)" stroke-width="2" />
+        <line x1="420" y1="100" x2="480" y2="56" stroke="var(--line)" stroke-width="2" />
+        <line x1="420" y1="110" x2="480" y2="150" stroke="var(--line)" stroke-width="2" />
+        <line x1="680" y1="150" x2="740" y2="90" stroke="var(--line)" stroke-width="2" />
+        <line x1="330" y1="140" x2="330" y2="220" stroke="var(--accent)" stroke-width="2" />
+        <line x1="420" y1="256" x2="480" y2="280" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 4" />
+        <line x1="240" y1="356" x2="280" y2="292" stroke="var(--line)" stroke-width="2" />
+      </svg>
+
+      <section class="card" style="margin-top: 1.25rem">
+        <h3>What’s next (evidenced only)</h3>
+        <p>
+          From
+          <a
+            href="https://github.com/level-init/incidentpilot/blob/main/docs/unfinished-surfaces.md"
+            >unfinished-surfaces.md</a
+          >: OIDC still 501; CloudWatch HTTP ingress library-only; GitHub inbound
+          webhooks reserved. I am not listing wish-list epics without a doc on
+          main.
+        </p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>
+        <a href="decisions.html">Design decisions</a>
+        ·
+        <a href="reproduce.html">Reproduce</a>
+      </p>
+    </footer>
+    <script src="main.js"></script>
+  </body>
+</html>

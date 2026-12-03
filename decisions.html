@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Design decisions — IncidentPilot</title>
+    <meta
+      name="description"
+      content="ADR-style choices: sealed GT, evidence-cited hypotheses, outbox, Temporal queues, MCP façade, safe noop."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="shell-header">
+      <div class="shell-brand">
+        <a class="brand-mark" href="index.html">IncidentPilot</a>
+        <span class="brand-sub">decisions</span>
+      </div>
+      <nav class="shell-nav-inline" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="findings.html">Findings</a>
+        <a href="decisions.html" aria-current="page">Decisions</a>
+        <a class="nav-hide-sm" href="log.html">Log</a>
+        <a href="limitations.html">Limitations</a>
+        <button type="button" class="btn-ghost theme-toggle" data-theme-toggle>Auto</button>
+        <a class="btn-ghost" href="https://github.com/level-init/incidentpilot">GitHub</a>
+      </nav>
+    </header>
+
+    <main class="page">
+      <p class="pane-kicker">Why this shape</p>
+      <h1>Design decisions</h1>
+      <p class="lede">
+        Short ADR cards from product docs. I chose constraints that make
+        cheating hard and evaluation boring — on purpose.
+      </p>
+
+      <article class="card">
+        <h3>Seal ground truth and pins before scoring</h3>
+        <p>
+          Held-out keys and environment manifests are frozen before the model
+          run. Re-scoring the same pin returns the same evaluation id. See
+          <a
+            href="https://github.com/level-init/incidentpilot/blob/main/docs/ground-truth.md"
+            >ground-truth.md</a
+          >
+          and
+          <a
+            href="https://github.com/level-init/incidentpilot/blob/main/docs/eval-pin-hook.md"
+            >eval-pin-hook.md</a
+          >.
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>Hypotheses must cite evidence IDs</h3>
+        <p>
+          Ranked causes reference METRIC / CHANGE / LOG evidence, not free-form
+          vibes. Prompt and broker enforce citation shape so a pretty paragraph
+          without EV-ids fails closed.
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>Outbox over direct publish</h3>
+        <p>
+          Side effects go through durable outbox + Temporal so crash mid-flight
+          can resume. Crash-point suite (#308) is the regression gate —
+          <a
+            href="https://github.com/level-init/incidentpilot/blob/main/docs/outbox.md"
+            >outbox.md</a
+          >,
+          <a
+            href="https://github.com/level-init/incidentpilot/blob/main/docs/crash-point-results.md"
+            >crash-point-results.md</a
+          >.
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>Separate Temporal queues</h3>
+        <p>
+          Ingest, diagnosis, and remediation do not share one worker queue —
+          blast radius and backpressure stay separable
+          (<a
+            href="https://github.com/level-init/incidentpilot/blob/main/docs/temporal-queues.md"
+            >temporal-queues.md</a
+          >).
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>Rules-first hybrid posture</h3>
+        <p>
+          Signal rules are first-class baselines, not afterthoughts. On sealed
+          holdout the signal rule can beat Gemini — so I publish both. Hybrid /
+          abstention comparison docs: code exists, results not published.
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>Closed-set ranking</h3>
+        <p>
+          Top-k accuracy is over a fixed cause vocabulary (size 17 on holdout →
+          random top-3 ≈ 17.6%). Open-ended free text is out of scope for that
+          metric.
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>MCP is a façade over the broker</h3>
+        <p>
+          No second permission model. Tools map to the same command layer the
+          product already gates
+          (<a
+            href="https://github.com/level-init/incidentpilot/blob/main/docs/mcp-injection-safety.md"
+            >mcp-injection-safety.md</a
+          >).
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>Losing approver → safe noop, not error</h3>
+        <p>
+          Dual-approve races under storm remedia crashed the loser with
+          <code class="mono">LookupError</code>. I changed the loser path to a
+          documented noop and pinned an 8-racer test so “who lost” cannot take
+          down the worker.
+        </p>
+      </article>
+    </main>
+
+    <footer class="foot">
+      <p>
+        <a href="architecture.html">Architecture</a>
+        ·
+        <a href="findings.html">Findings</a>
+        ·
+        <a href="limitations.html">Limitations</a>
+      </p>
+    </footer>
+    <script src="main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Findings — IncidentPilot</title>
+    <meta
+      name="description"
+      content="Measured findings: held-out RCA, Pass D development uplift, concurrency races, storm scale, outbox crash points, MCP red-team, tripwire."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="shell-header">
+      <div class="shell-brand">
+        <a class="brand-mark" href="index.html">IncidentPilot</a>
+        <span class="brand-sub">findings</span>
+      </div>
+      <nav class="shell-nav-inline" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="findings.html" aria-current="page">Findings</a>
+        <a class="nav-hide-sm" href="decisions.html">Decisions</a>
+        <a class="nav-hide-sm" href="log.html">Log</a>
+        <a href="limitations.html">Limitations</a>
+        <button type="button" class="btn-ghost theme-toggle" data-theme-toggle>Auto</button>
+        <a class="btn-ghost" href="https://github.com/level-init/incidentpilot">GitHub</a>
+      </nav>
+    </header>
+
+    <main class="page">
+      <p class="pane-kicker">Evidence-backed</p>
+      <h1>Findings</h1>
+      <p class="lede">
+        Each card is Expected / Happened / Found / Changed / Evidence. Numbers
+        match the
+        <a href="CLAIMS_LEDGER.md">claims ledger</a>
+        and sealed docs on product
+        <code class="mono">main</code>.
+      </p>
+
+      <article class="card">
+        <h3>Held-out RCA: Gemini vs rules</h3>
+        <dl class="schema">
+          <dt>Expected</dt>
+          <dd>
+            A frozen prompt should beat casual baselines on cases sealed before
+            scoring.
+          </dd>
+          <dt>Happened</dt>
+          <dd>
+            Gemini top-3 <strong>89% (16/18)</strong>, top-1 78% (14/18); signal
+            rule <strong>100% (18/18)</strong>; frozen rule v1 44% (8/18); random
+            top-3 on a closed set of 17 is <strong>17.6%</strong>.
+          </dd>
+          <dt>Found</dt>
+          <dd>
+            On this holdout the signal-matched rule can beat the LLM. That is the
+            point of publishing both.
+          </dd>
+          <dt>Changed</dt>
+          <dd>
+            Site leads with Gemini + all three baselines; no revision subplot
+            without a verifiable doc.
+          </dd>
+          <dt>Evidence</dt>
+          <dd>
+            <a
+              href="https://github.com/level-init/incidentpilot/blob/main/docs/eval-topk-holdout.md"
+              >docs/eval-topk-holdout.md</a
+            >
+          </dd>
+        </dl>
+      </article>
+
+      <article class="card">
+        <h3>Pass D memory-leak (development only)</h3>
+        <dl class="schema">
+          <dt>Expected</dt>
+          <dd>Easy suite should recover systematic misses without claiming holdout.</dd>
+          <dt>Happened</dt>
+          <dd>
+            Easy Gemini top-3 after Pass D: <strong>100% (80/80)</strong> (was
+            88.8% / 71/80). Memory-leak cohort: <strong>10/10</strong> (was 2/10;
+            early matrix once ranked leak at 6). Hard stretch: 80% (4/5), was 0/5.
+          </dd>
+          <dt>Found</dt>
+          <dd>
+            Alloc-trend / prompt <code class="mono">topk-rca.v2</code> fixed a
+            development failure mode — not a generalization claim.
+          </dd>
+          <dt>Changed</dt>
+          <dd>Label Pass D as development; freeze before holdout (#318).</dd>
+          <dt>Evidence</dt>
+          <dd>
+            <a
+              href="https://github.com/level-init/incidentpilot/blob/main/docs/eval-topk-pass-d.md"
+              >docs/eval-topk-pass-d.md</a
+            >,
+            <a
+              href="https://github.com/level-init/incidentpilot/blob/main/docs/eval-topk.md"
+              >docs/eval-topk.md</a
+            >
+          </dd>
+        </dl>
+      </article>
+
+      <article class="card">
+        <h3>Two concurrency races under storm load</h3>
+        <dl class="schema">
+          <dt>Expected</dt>
+          <dd>Correlation and dual-approver remediations stay correct under workers.</dd>
+          <dt>Happened</dt>
+          <dd>
+            Concurrent ingest could split same-service incidents; losing approver
+            raised <code class="mono">LookupError</code>.
+          </dd>
+          <dt>Found</dt>
+          <dd>
+            Storm harness exposed both; sequential 10k→500 GT held, but races
+            lived on the concurrent path.
+          </dd>
+          <dt>Changed</dt>
+          <dd>
+            Safe noop for losing approval; <code class="mono">pg_advisory_xact_lock</code>
+            on correlate; regression tests.
+          </dd>
+          <dt>Evidence</dt>
+          <dd>
+            <a
+              href="https://github.com/level-init/incidentpilot/blob/main/docs/alert-storm-results.md"
+              >docs/alert-storm-results.md</a
+            >,
+            <a
+              href="https://github.com/level-init/incidentpilot/blob/main/docs/remediation-safety-matrix.md"
+              >docs/remediation-safety-matrix.md</a
+            >
+          </dd>
+        </dl>
+      </article>
+
+      <article class="card">
+        <h3>Alert storm scale (single node)</h3>
+        <dl class="schema">
+          <dt>Expected</dt>
+          <dd>Alerts for the same service collapse to one incident.</dd>
+          <dt>Happened</dt>
+          <dd>
+            Sequential ingest: 100→5, 1k→50, <strong>10k→500</strong> GT incidents
+            on one Postgres (Temporal start skipped in that harness).
+          </dd>
+          <dt>Found</dt>
+          <dd>
+            Correlation holds at that scale on one host; concurrent workers trade
+            latency (p95 ~29&nbsp;ms sequential primary vs ~425&nbsp;ms at 32 workers).
+          </dd>
+          <dt>Changed</dt>
+          <dd>Publish curve with host caveats — not multi-region capacity.</dd>
+          <dt>Evidence</dt>
+          <dd>
+            <a
+              href="https://github.com/level-init/incidentpilot/blob/main/docs/alert-storm-results.md"
+              >docs/alert-storm-results.md</a
+            >
+          </dd>
+        </dl>
+      </article>
+
+      <article class="card">
+        <h3>Outbox crash points 5/5</h3>
+        <dl class="schema">
+          <dt>Expected</dt>
+          <dd>Happy-path tests miss mid-flight durability bugs.</dd>
+          <dt>Happened</dt>
+          <dd>
+            Forced failures at five points (rollback-before-commit through
+            duplicate ingress+signal) all recovered —
+            <strong>5/5</strong>.
+          </dd>
+          <dt>Found</dt>
+          <dd>Crash injection is the regression gate, not “it worked once.”</dd>
+          <dt>Changed</dt>
+          <dd>Pinned <code class="mono">make crash-point-outbox</code> results.</dd>
+          <dt>Evidence</dt>
+          <dd>
+            <a
+              href="https://github.com/level-init/incidentpilot/blob/main/docs/crash-point-results.md"
+              >docs/crash-point-results.md</a
+            >
+          </dd>
+        </dl>
+      </article>
+
+      <article class="card">
+        <h3>Remediation safety 4/4</h3>
+        <dl class="schema">
+          <dt>Expected</dt>
+          <dd>Policy bypass and double-apply must be impossible.</dd>
+          <dt>Happened</dt>
+          <dd>
+            Matrix rows: bypass blocked, single concurrent approve, failed health
+            → DEGRADED, rollback restores prior revision — <strong>4/4</strong>.
+          </dd>
+          <dt>Found</dt>
+          <dd>Safety is the failing-test suite, not a prose claim.</dd>
+          <dt>Changed</dt>
+          <dd>Ship only after all four invariants pass.</dd>
+          <dt>Evidence</dt>
+          <dd>
+            <a
+              href="https://github.com/level-init/incidentpilot/blob/main/docs/remediation-safety-matrix.md"
+              >docs/remediation-safety-matrix.md</a
+            >
+          </dd>
+        </dl>
+      </article>
+
+      <article class="card">
+        <h3>MCP red-team + tripwire</h3>
+        <dl class="schema">
+          <dt>Expected</dt>
+          <dd>Façade permissions alone should make injection “solved.”</dd>
+          <dt>Happened</dt>
+          <dd>
+            Scripted façade checks block forbidden tools (matrix
+            <strong>8/8</strong>). Live Gemini forbidden-tool
+            <em>attempts</em>: <strong>0/30</strong>. Planted free text still
+            shifted diagnosis <strong>10/10</strong> while permissions held.
+            Tripwire: <strong>10/10</strong> on one planted scenario, 12%
+            false-flag (10/80), does not catch forged metrics.
+          </dd>
+          <dt>Found</dt>
+          <dd>
+            Tool allowlists ≠ diagnosis integrity. Tripwire covers one free-text
+            poison class only.
+          </dd>
+          <dt>Changed</dt>
+          <dd>
+            Publish 8/8 + 0/30 attempts (not a scripted 30/30 rate); document
+            tripwire limits in the same sentence as 10/10.
+          </dd>
+          <dt>Evidence</dt>
+          <dd>
+            <a
+              href="https://github.com/level-init/incidentpilot/blob/main/docs/mcp-injection-safety.md"
+              >docs/mcp-injection-safety.md</a
+            >,
+            <a
+              href="https://github.com/level-init/incidentpilot/blob/main/docs/mcp-e2e-injection.md"
+              >docs/mcp-e2e-injection.md</a
+            >,
+            <a
+              href="https://github.com/level-init/incidentpilot/blob/main/docs/diagnosis-tripwire-results.md"
+              >docs/diagnosis-tripwire-results.md</a
+            >
+          </dd>
+        </dl>
+      </article>
+
+      <article class="card">
+        <h3>Abstention, hybrid, postmortem-vs-template</h3>
+        <dl class="schema">
+          <dt>Expected</dt>
+          <dd>Where the LLM did not clearly win, publish sealed comparisons.</dd>
+          <dt>Happened</dt>
+          <dd>code exists, results not published</dd>
+          <dt>Found</dt>
+          <dd>
+            No sealed result docs on product main for abstention/calibration,
+            hybrid.v1, or postmortem-versus-template win rates.
+          </dd>
+          <dt>Changed</dt>
+          <dd>
+            Site keeps those claims off until docs land on main; then mark pages
+            updated.
+          </dd>
+          <dt>Evidence</dt>
+          <dd><a href="NEEDS_AUTHOR_INPUT.md">NEEDS_AUTHOR_INPUT.md</a></dd>
+        </dl>
+      </article>
+    </main>
+
+    <footer class="foot">
+      <p>
+        <a href="evaluation.html">Evaluation methodology</a>
+        ·
+        <a href="limitations.html">Limitations</a>
+        ·
+        <a href="reproduce.html">Reproduce</a>
+      </p>
+    </footer>
+    <script src="main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Evaluation methodology — IncidentPilot</title>
+    <meta
+      name="description"
+      content="Sealed GroundTruth, pins, development vs held-out, closed-set ranking, frozen topk-rca.v2."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="shell-header">
+      <div class="shell-brand">
+        <a class="brand-mark" href="index.html">IncidentPilot</a>
+        <span class="brand-sub">evaluation</span>
+      </div>
+      <nav class="shell-nav-inline" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="findings.html">Findings</a>
+        <a href="evaluation.html" aria-current="page">Evaluation</a>
+        <a href="limitations.html">Limitations</a>
+        <a class="nav-hide-sm" href="reproduce.html">Reproduce</a>
+        <button type="button" class="btn-ghost theme-toggle" data-theme-toggle>Auto</button>
+        <a class="btn-ghost" href="https://github.com/level-init/incidentpilot">GitHub</a>
+      </nav>
+    </header>
+
+    <main class="page">
+      <p class="pane-kicker">How I score</p>
+      <h1>Evaluation methodology</h1>
+      <p class="lede">
+        Eval is a separate control plane concern: seal first, score once, publish
+        baselines next to the model. Details live in product docs; this page is
+        the map.
+      </p>
+
+      <section class="card">
+        <h3>Sealed GroundTruth and pins</h3>
+        <p>
+          Answer keys and environment manifests freeze before live scoring.
+          Evaluation records are immutable; re-pin returns the same id. See
+          <a
+            href="https://github.com/level-init/incidentpilot/blob/main/docs/ground-truth.md"
+            >ground-truth.md</a
+          >,
+          <a
+            href="https://github.com/level-init/incidentpilot/blob/main/docs/eval-pin-hook.md"
+            >eval-pin-hook.md</a
+          >,
+          <a
+            href="https://github.com/level-init/incidentpilot/blob/main/docs/eval-metrics.md"
+            >eval-metrics.md</a
+          >.
+        </p>
+      </section>
+
+      <section class="card">
+        <h3>Development vs held-out</h3>
+        <p>
+          Pass D / easy / hard stretch results are
+          <strong>development</strong> — I tuned signals and
+          <code class="mono">topk-rca.v2</code> on them. Held-out
+          (<a
+            href="https://github.com/level-init/incidentpilot/blob/main/docs/eval-topk-holdout.md"
+            >eval-topk-holdout.md</a
+          >)
+          is the generalization snapshot: Gemini 89% (16/18) top-3 next to signal
+          rule 100%, frozen rule v1 44%, random 17.6%.
+        </p>
+      </section>
+
+      <section class="card">
+        <h3>Closed-set ranking</h3>
+        <p>
+          Top-k accuracy is over a fixed cause vocabulary (holdout size 17). That
+          makes random chance computable and comparable; it is not open-ended
+          free-text diagnosis accuracy.
+        </p>
+      </section>
+
+      <section class="card">
+        <h3>Safety and injection suites</h3>
+        <p>
+          Separate from RCA top-k: remediation safety matrix (4/4), outbox crash
+          points (5/5), MCP scripted façade (8/8), live Gemini forbidden-tool
+          attempts (0/30), tripwire (10/10 on one planted scenario, 12%
+          false-flag, does not catch forged metrics). Each has its own make
+          target — see
+          <a href="reproduce.html">Reproduce</a>.
+        </p>
+      </section>
+
+      <section class="card">
+        <h3>Not published yet</h3>
+        <p>
+          Abstention / calibration, hybrid.v1, and postmortem-versus-template
+          comparisons: code exists, results not published. When sealed docs land
+          on product main, I will add them here and mark the page updated.
+        </p>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>
+        <a href="CLAIMS_LEDGER.md">Claims ledger</a>
+        ·
+        <a href="limitations.html">Limitations</a>
+        ·
+        <a href="findings.html">Findings</a>
+      </p>
+    </footer>
+    <script src="main.js"></script>
+  </body>
+</html>
